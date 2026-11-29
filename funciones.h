@@ -14,6 +14,7 @@
 // Incluye las librerias y constantes generales del proyecto.
 // Las comillas indican que es un archivo de nuestro propio proyecto.
 #include "configuracion.h"
+#include <sstream>
 
 // ---------------------------------------------------------------------------
 // 1. FUNCIONES PROPIAS Y SOBRECARGA
@@ -255,38 +256,31 @@ inline string pedirNombre(const string& mensaje) {
 // Solicita un numero entero y repite la pregunta
 // cuando cin detecta una entrada incorrecta.
 
+// Funcion que solicita y valida un numero entero.
+
 inline int leerEntero(const string& mensaje) {
-
+    string linea;
     int valor;
+    char sobrante;
 
-    // Ciclo que se repite hasta obtener un dato valido.
     while (true) {
-
         cout << mensaje;
 
-        // Comprueba si cin pudo leer correctamente un entero.
-        if (cin >> valor) {
-
-            // Descarta los caracteres restantes de la linea,
-            // incluyendo el salto de linea.
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-
-            return valor;
-        }
-
-        // eof() detecta el final de la entrada de datos.
-        if (cin.eof()) {
-            cout << "\nFin de la entrada. El programa terminara.\n";
+        // Lee toda la linea ingresada por el usuario.
+        if (!getline(cin, linea)) {
             exit(0);
         }
 
+        // Convierte la cadena en un flujo de entrada.
+        istringstream entrada(linea);
+
+        // Comprueba que sea un entero y que no existan
+        // caracteres adicionales despues del numero.
+        if ((entrada >> valor) && !(entrada >> sobrante)) {
+            return valor;
+        }
+
         cout << "Entrada invalida. Escriba un numero entero.\n";
-
-        // clear() elimina el estado de error de cin.
-        cin.clear();
-
-        // ignore() descarta la entrada incorrecta.
-        cin.ignore(numeric_limits<streamsize>::max(), '\n');
     }
 }
 
@@ -297,40 +291,33 @@ inline int leerEntero(const string& mensaje) {
 // Funcion reutilizada de la EA2.
 // Solicita un precio numerico, finito y mayor que cero.
 // El precio se expresa en COP/kWh.
-
+// Funcion que solicita y valida el precio de la energia.
 inline float leerPrecio(const string& mensaje) {
-
+    string linea;
     float valor;
+    char sobrante;
 
     while (true) {
-
         cout << mensaje;
 
-        // Comprueba si se ingreso un valor numerico.
-        if (cin >> valor) {
-
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-
-            // isfinite() verifica que el numero no sea infinito
-            // ni un valor numerico indefinido (NaN).
-            if (isfinite(valor) && valor > 0.0f) {
-                return valor;
-            }
-
-            cout << "El precio debe ser mayor que cero.\n";
-
-        } else {
-
-            if (cin.eof()) {
-                cout << "\nFin de la entrada.\n";
-                exit(0);
-            }
-
-            cout << "Entrada invalida. Escriba un valor numerico.\n";
-
-            cin.clear();
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        // Lee toda la entrada del usuario.
+        if (!getline(cin, linea)) {
+            exit(0);
         }
+
+        // Permite interpretar la cadena como un numero.
+        istringstream entrada(linea);
+
+        // Valida que sea un numero completo, finito y positivo.
+        if ((entrada >> valor) &&
+            !(entrada >> sobrante) &&
+            isfinite(valor) &&
+            valor > 0) {
+
+            return valor;
+        }
+
+        cout << "Precio invalido. Debe ser mayor que cero.\n";
     }
 }
 
@@ -342,38 +329,33 @@ inline float leerPrecio(const string& mensaje) {
 // Solicita un porcentaje numerico entre 0 y 100,
 // incluyendo ambos valores.
 
+// Funcion que valida el porcentaje de los embalses.
 inline float leerEmbalses(const string& mensaje) {
-
+    string linea;
     float valor;
+    char sobrante;
 
     while (true) {
-
         cout << mensaje;
 
-        // Comprueba si la entrada es numerica.
-        if (cin >> valor) {
-
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-
-            // El operador && exige que todas las condiciones
-            // se cumplan para aceptar el porcentaje.
-            if (isfinite(valor) && valor >= 0.0f && valor <= 100.0f) {
-                return valor;
-            }
-
-            cout << "Nivel invalido. Debe estar entre 0 y 100.\n";
-
-        } else {
-
-            if (cin.eof()) {
-                cout << "\nFin de la entrada.\n";
-                exit(0);
-            }
-
-            cout << "Entrada invalida. Escriba un porcentaje numerico.\n";
-
-            cin.clear();
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        // Lee toda la linea ingresada.
+        if (!getline(cin, linea)) {
+            exit(0);
         }
+
+        // Convierte la cadena en un flujo de entrada.
+        istringstream entrada(linea);
+
+        // Verifica que sea un numero completo y que
+        // se encuentre dentro del rango permitido.
+        if ((entrada >> valor) &&
+            !(entrada >> sobrante) &&
+            isfinite(valor) &&
+            valor >= 0 && valor <= 100) {
+
+            return valor;
+        }
+
+        cout << "Nivel invalido. Debe estar entre 0 y 100.\n";
     }
 }
